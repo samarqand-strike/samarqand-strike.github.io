@@ -1,0 +1,36 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Sayt fayllarini APK ichiga qo'shish
+        run: |
+          cd android && m=src/main && mkdir -p $m/assets/www $m/res/drawable $m/java/uz/samarqandstrike/game
+          mv AndroidManifest.xml $m/ && mv icon.xml $m/res/drawable/ && mv MainActivity.java $m/java/uz/samarqandstrike/game/
+          cd .. && cp -r index.html style.css icon.svg manifest.webmanifest js vendor android/src/main/assets/www/
+      - name: Yig'ish
+        run: gradle -p android assembleRelease --no-daemon
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+      - name: Relizga qo'yish
+        run: |
+          cp android/build/outputs/apk/release/samarqand-strike-release.apk samarqand-strike.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Samarqand Strike (Android)" --notes "Android 7 va undan yangi telefonlar uchun."
+          gh release upload apk samarqand-strike.apk --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
