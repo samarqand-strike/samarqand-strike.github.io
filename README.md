@@ -2,6 +2,8 @@
 
 Samarqand ko'chalarida 3D onlayn otishma. Brauzerda, kompyuter va telefonda o'ynaladi. O'rnatish kerak emas.
 
+O'ynash: https://samarqand-strike.github.io/
+
 ## Nimalar bor
 
 - Onlayn o'yin: WebRTC orqali, har kim o'z internetidan ulanadi. Tezkor qidiruv yoki 5 belgili kod bilan xona. Bir o'yinda 10 kishigacha.
@@ -13,7 +15,7 @@ Samarqand ko'chalarida 3D onlayn otishma. Brauzerda, kompyuter va telefonda o'yn
 
 ## Android (APK)
 
-Yuklab olish: https://github.com/amohira591-ux/samarqand-strike/releases/download/apk/samarqand-strike.apk
+Yuklab olish: https://github.com/samarqand-strike/samarqand-strike.github.io/releases/download/apk/samarqand-strike.apk
 
 Ilova o'yinning eng yangi nusxasini saytdan ochadi. android papkasi o'zgarsa, GitHub Actions APK'ni qayta yig'adi (.github/workflows/apk.yml, loyiha android papkasida).
 
