@@ -18,7 +18,7 @@ import java.io.IOException;
 
 /** O'yinni to'liq ekranda ochadi. Internet bo'lsa saytdagi eng yangi nusxa, bo'lmasa APK ichidagi nusxa ishlaydi. */
 public class MainActivity extends Activity {
-    private static final String HOST = "amohira591-ux.github.io", PATH = "/samarqand-strike/", HOME = "https://" + HOST + PATH;
+    private static final String HOST = "samarqand-strike.github.io", PATH = "/", HOME = "https://" + HOST + PATH;
     private WebView web;
     private volatile boolean offline;
 
