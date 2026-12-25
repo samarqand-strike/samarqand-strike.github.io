@@ -1,7 +1,7 @@
 // Samarqand xaritasi: uylar, madrasa, hauz, bozor, mashinalar, daraxtlar, osmon.
 import * as THREE from '../vendor/three.min.js';
 import { Colliders, Nav } from './physics.js';
-import { buildTextures, noiseTexture, leafTexture, rng } from './textures.js';
+import { buildTextures, noiseTexture, leafTexture, grassTexture, rng } from './textures.js';
 
 export const HALF = 48;
 const MH = 52; // soya niqobi yarim o'lchami
@@ -58,22 +58,24 @@ function archPath(p, w, spring, top, y0 = 0) { // o'tkir gumbazli peshtoq
   p.bezierCurveTo(w * 0.2, top - (top - spring) * 0.16, w / 2, spring + (top - spring) * 0.62, w / 2, spring); p.lineTo(w / 2, y0); p.closePath(); return p;
 }
 
-export const uniforms = { uOcc: { value: null }, uNoise: { value: null }, uMH: { value: MH } };
+export const uniforms = { uOcc: { value: null }, uNoise: { value: null }, uMH: { value: MH }, uT: { value: 0 } };
 // Barcha materiallarga: xona ichidagi qorong'ilik, devor tagidagi kir, takrorlanishni buzuvchi katta shovqin
-export function patch(mat, world = true) {
+export function patch(mat, world = true, kind = '') {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform float uT;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + ({ leaf: '\ntransformed += vec3(sin(uT*1.6+position.x*.9+position.y*1.7), .4*sin(uT*2.3+position.z*1.3), cos(uT*1.3+position.z*.9+position.y))*.035;', cloth: '\ntransformed.y += sin(uT*1.9+position.x*2.1+position.z*1.7)*.022;', grass: '\ntransformed.xz += uv.y*uv.y*.07*vec2(sin(uT*1.8+position.x*.7+position.z*.5), cos(uT*1.5+position.z*.8));' }[kind] || ''))
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
       { vec4 q = vec4(transformed,1.0); vec3 qn = objectNormal;
       #ifdef USE_INSTANCING
         q = instanceMatrix*q; qn = mat3(instanceMatrix)*qn;
       #endif
       vWP = (modelMatrix*q).xyz; vWN = normalize(mat3(modelMatrix)*qn); }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D uOcc; uniform sampler2D uNoise; uniform float uMH;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D uOcc; uniform sampler2D uNoise; uniform float uMH; uniform float uT;')
       .replace('#include <map_fragment>', '#include <map_fragment>' + (world ? `
       { float n1 = texture2D(uNoise, vWP.xz*0.017+vWP.y*0.02).r, n2 = texture2D(uNoise, vec2(vWP.x+vWP.z,vWP.y)*0.07).r;
         diffuseColor.rgb *= 0.8 + 0.36*n1;
+        float nr = 1.0-smoothstep(2.0,13.0,length(vViewPosition)); if(nr>0.0){ vec2 dq = abs(vWN.y)>0.6 ? vWP.xz : vec2(vWP.x+vWP.z,vWP.y); diffuseColor.rgb *= 1.0+(texture2D(uNoise,dq*3.1).r+texture2D(uNoise,dq*1.1+0.37).r-1.0)*0.2*nr; }
         float wall = 1.0-smoothstep(0.3,0.7,abs(vWN.y));
         float d = wall*(1.0-smoothstep(0.0,0.35+n2*1.3,vWP.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.66,0.56,0.46), d*0.75); }` : ''))
@@ -82,13 +84,18 @@ export function patch(mat, world = true) {
         float hh = oc.g*16.0; float ins = oc.r*(1.0-smoothstep(hh-0.35,hh+0.05,vWP.y+vWN.y*0.25));
         float o = 1.0-0.3*ins; ${world ? 'o *= mix(0.62,1.0,smoothstep(0.0,0.9,vWP.y+smoothstep(0.4,0.8,abs(vWN.y))));' : ''}
         reflectedLight.indirectDiffuse *= o; reflectedLight.indirectSpecular *= mix(1.0,0.35,ins)*o; }`);
+    if (kind === 'leaf' || kind === 'grass') s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal); nonPerturbedNormal = normal;');
+    if (kind === 'water') s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p = vWP.xz, g = vec2(0.0); float t = uT;
+        for (int i=0;i<6;i++) { float a = float(i)*2.4+0.6, f = 2.6+float(i)*2.3; vec2 d = vec2(cos(a),sin(a)); g += d*cos(dot(d,p)*f+t*(1.1+float(i)*0.33))*0.03; }
+        vec2 c = p-vec2(0.0,4.0); float q = length(c); g += c/max(q,0.1)*cos(q*13.0-t*5.0)*0.09*exp(-q*0.55);
+        normal = normalize((viewMatrix*vec4(-g.x,1.0,-g.y,0.0)).xyz); }`).replace('#include <opaque_fragment>', 'diffuseColor.a = mix(0.5,0.97,pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.0));\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => 'tb' + world; return mat;
+  mat.customProgramCacheKey = () => 'tb' + world + kind; return mat;
 }
 
 const SKY = {
-  day: { sun: [0.52, 0.72, 0.42], top: '#2f6fc0', mid: '#8ebbe0', hor: '#dfe5e2', sunC: '#fff1d8', I: 3.5, env: 0.62, fog: '#c9d3d6', cloud: '#ffffff', shade: '#a9b7c6' },
-  dusk: { sun: [0.78, 0.3, 0.36], top: '#3f6494', mid: '#c4a995', hor: '#f7c48c', sunC: '#ffb673', I: 3.4, env: 0.85, fog: '#dfb892', cloud: '#ffd2a6', shade: '#a08a88' },
+  day: { sun: [0.52, 0.72, 0.42], top: '#2f6fc0', mid: '#8ebbe0', hor: '#dfe5e2', sunC: '#ffedcb', I: 4, env: 0.58, fog: '#c9d3d6', cloud: '#ffffff', shade: '#a9b7c6' },
+  dusk: { sun: [0.78, 0.3, 0.36], top: '#3d6cae', mid: '#d9a98f', hor: '#ffc27d', sunC: '#ffb673', I: 3.4, env: 0.85, fog: '#dfb892', cloud: '#ffd2a6', shade: '#a08a88' },
 };
 
 export class World {
@@ -96,7 +103,7 @@ export class World {
     this.scene = scene; this.renderer = renderer; this.q = q; this.col = new Colliders(HALF + 4); this.B = new Builder(); this.occ = []; this.R = rng(2024);
     uniforms.uNoise.value = noiseTexture();
     this.tex = buildTextures(q.tex, q.rich, q.aniso);
-    this.layout(); this.outside(); this.bakeOcc(); this.meshes(); this.lights();
+    this.layout(); if (q.grass) this.grass(q.grass); this.outside(); this.bakeOcc(); this.meshes(); this.lights();
     this.nav = new Nav(this.col, HALF, 0, 9);
   }
   solid(mat, x0, y0, z0, x1, y1, z1, c, surf) { this.B.box(mat, x0, y0, z0, x1, y1, z1, c); this.col.add(x0, y0, z0, x1, y1, z1, surf || SURF[mat] || 'stone'); }
@@ -348,6 +355,14 @@ export class World {
     const pole = [[-28.3, 24.6], [-28.2, 0], [-28.2, -29], [28.3, -29], [28.2, 0], [28.6, 26]]; for (const [x, z] of pole) { B.geo('wood', new THREE.CylinderGeometry(0.09, 0.13, 8, 8), M4(x, 4, z), col('#6f5a45'), [1, 6]); B.box('wood', x - 0.7, 7.5, z - 0.05, x + 0.7, 7.62, z + 0.05, col('#6f5a45')); this.col.add(x - 0.1, 0, z - 0.1, x + 0.1, 8, z + 0.1, 'wood'); }
     for (const [i, j] of [[0, 1], [1, 2], [3, 4], [4, 5], [2, 3]]) for (const o of [-0.6, 0.6]) { const a = new THREE.Vector3(pole[i][0] + o, 7.6, pole[i][1]), b = new THREE.Vector3(pole[j][0] + o, 7.6, pole[j][1]), m = a.clone().lerp(b, 0.5); m.y -= a.distanceTo(b) * 0.05; B.geo('fabric', new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 14, 0.014, 4), new THREE.Matrix4(), col('#151515')); }
   }
+  grass(n) { // devor taglari va bo'sh yerlardagi o't (to'qnashuvga ta'sir qilmaydi)
+    const g = this.B.g('grass'), R = rng(77), bad = (x, z) => (Math.abs(x) < 13.3 && z > -26.4 && z < 15.4) || (z > 17.1 && z < 23.4) || (Math.abs(x) > 22.3 && Math.abs(x) < 27.2 && z < 17.6) || (Math.abs(x) < 17.8 && z < -25.5) || this.occ.some(o => x > o[0] - 0.45 && x < o[2] + 0.45 && z > o[1] - 0.45 && z < o[3] + 0.45), low = this.col.b.filter(b => b.y0 < 0.3 && b.x1 - b.x0 < 97);
+    let k = 0, tries = 0; while (k < n && tries++ < n * 14) {
+      const cx = (R() * 2 - 1) * 47, cz = (R() * 2 - 1) * 47; if (bad(cx, cz)) continue; const near = low.some(b => cx > b.x0 - 0.9 && cx < b.x1 + 0.9 && cz > b.z0 - 0.9 && cz < b.z1 + 0.9); if (!near && R() < 0.72) continue; const m = 3 + R() * 7 | 0;
+      for (let j = 0; j < m && k < n; j++) { const x = cx + (R() - 0.5) * 1.5, z = cz + (R() - 0.5) * 1.5; if (bad(x, z) || low.some(b => x > b.x0 - 0.04 && x < b.x1 + 0.04 && z > b.z0 - 0.04 && z < b.z1 + 0.04)) continue; k++; const h = 0.16 + R() * R() * 0.4, w = 0.16 + R() * 0.16, a = R() * 3.14, l = 0.75 + R() * 0.4;
+        for (const t of [a, a + 1.57]) { const X = Math.cos(t) * w, Z = Math.sin(t) * w, i = g.p.length / 3; g.p.push(x - X, 0, z - Z, x + X, 0, z + Z, x + X, h, z + Z, x - X, h, z - Z); g.u.push(0, 0, 1, 0, 1, 1, 0, 1); for (let v = 0; v < 4; v++) { g.n.push(0, 1, 0); g.c.push(l, l, l * 0.95); } g.i.push(i, i + 1, i + 2, i, i + 2, i + 3); } }
+    }
+  }
   outside() { // xaritadan tashqaridagi shahar va tog'lar
     const B = this.B, R = this.R, cs = ['#e8d3b0', '#d9bd95', '#efe2c8', '#cfae86'];
     for (let i = 0; i < 120; i++) {
@@ -368,12 +383,12 @@ export class World {
   meshes() {
     const T = this.tex, S = THREE.MeshStandardMaterial, std = (t, o) => patch(new S({ ...t, vertexColors: true, roughness: 1, metalness: 0, ...o })), root = this.root = new THREE.Group();
     if (!this.q.rich) for (const k in T) T[k] = { map: T[k].map };
-    const R = this.q.rich, mats = { plaster: std(T.plaster, { roughness: R ? 1 : 0.9 }), dome: std({ normalMap: T.brick.normalMap }, { roughness: 0.28, side: THREE.DoubleSide }), brickin: std(T.brick, { side: THREE.BackSide }), leaf: patch(new S({ map: leafTexture(), alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75 })), cloth: std(T.fabric, { side: THREE.DoubleSide }), glass: std({}, { color: '#1b262b', roughness: 0.08, metalness: 0.75 }), glow: std({}, { emissive: '#ffe2ab', emissiveIntensity: 0.6, roughness: 0.4 }), water: std({}, { color: '#2f8f95', roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.72 }), metal: std(T.metal, { metalness: 0.35 }) };
+    const R = this.q.rich, mats = { plaster: std(T.plaster, { roughness: R ? 1 : 0.9 }), dome: std({ normalMap: T.brick.normalMap }, { roughness: 0.28, side: THREE.DoubleSide }), brickin: std(T.brick, { side: THREE.BackSide }), leaf: patch(new S({ map: leafTexture(), alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75 }), true, 'leaf'), grass: patch(new S({ map: grassTexture(), alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.9 }), false, 'grass'), cloth: patch(new S({ ...T.fabric, vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide }), true, 'cloth'), glass: std({}, { color: '#1b262b', roughness: 0.08, metalness: 0.75 }), glow: std({}, { emissive: '#ffe2ab', emissiveIntensity: 0.6, roughness: 0.4 }), water: patch(new S({ vertexColors: true, color: '#1d7f8a', roughness: 0.04, metalness: 0.1, transparent: true, envMapIntensity: 1.5 }), false, 'water'), metal: std(T.metal, { metalness: 0.35 }) };
     if (!R) mats.mosaic = std(T.mosaic, { roughness: 0.4 });
     this.mats = mats; this.tris = 0;
     for (const k in this.B.m) {
       const g = this.B.build(k), m = mats[k] || (mats[k] = std(T[k] || {})), o = new THREE.Mesh(g, m); this.tris += g.index.count / 3;
-      o.castShadow = !['water', 'paving', 'ground', 'asphalt'].includes(k) || k === 'paving'; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o);
+      o.castShadow = !['water', 'grass', 'paving', 'ground', 'asphalt'].includes(k) || k === 'paving'; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o);
     }
     this.B = null; this.scene.add(root);
     // tog'lar
@@ -382,7 +397,7 @@ export class World {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); this.hills = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); this.scene.add(this.hills);
   }
   lights() {
-    const s = this.sun = new THREE.DirectionalLight('#ffffff', 3); s.castShadow = this.q.shadow > 0; const z = this.q.dynShadow ? 34 : 62; s.shadow.mapSize.set(this.q.shadow || 512, this.q.shadow || 512); const c = s.shadow.camera; c.left = c.bottom = -z; c.right = c.top = z; c.near = 1; c.far = 190; s.shadow.bias = -0.0004; s.shadow.normalBias = 0.045; s.shadow.radius = 1.6; this.shadowHalf = z;
+    const s = this.sun = new THREE.DirectionalLight('#ffffff', 3); s.castShadow = this.q.shadow > 0; const z = this.q.dynShadow ? 34 : 62; s.shadow.mapSize.set(this.q.shadow || 512, this.q.shadow || 512); const c = s.shadow.camera; c.left = c.bottom = -z; c.right = c.top = z; c.near = 1; c.far = 190; s.shadow.bias = -0.0004; s.shadow.normalBias = 0.045; s.shadow.radius = 2.2; this.shadowHalf = z;
     this.hemi = new THREE.HemisphereLight('#bcd4ee', '#b09a78', 0.55); this.scene.add(s, s.target, this.hemi); this.dir = new THREE.Vector3();
   }
   setTime(k) {

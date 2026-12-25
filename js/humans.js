@@ -43,7 +43,7 @@ class Mesher {
 
 const TEAMS = [
   { camo: { seed: 5, colors: [[84, 98, 112], [58, 70, 84], [116, 126, 132], [38, 46, 56]] }, gear: '#39424c', dark: '#23282e', helmet: '#48535e', skin: '#d9a884', band: '#3f8fe0', glove: '#2b2f33' },
-  { camo: { seed: 12, colors: [[176, 148, 106], [136, 108, 72], [202, 180, 140], [98, 76, 52]] }, gear: '#6a5236', dark: '#3a2c1e', helmet: '#8d7650', skin: '#c08a62', band: '#d8402c', glove: '#4a3a28' },
+  { camo: { seed: 12, colors: [[176, 148, 106], [136, 108, 72], [202, 180, 140], [98, 76, 52]] }, gear: '#6a5236', dark: '#3a2c1e', helmet: '#8d7650', skin: '#c08a62', band: '#d8402c', glove: '#4a3a28', mask: 1 },
 ];
 
 function buildHuman(t, d) {
@@ -56,8 +56,8 @@ function buildHuman(t, d) {
   // qo'llar
   for (const s of [1, -1]) {
     const x = 0.2 * s, u = s > 0 ? B.uaR : B.uaL, f = u + 1, h = u + 2;
-    M.loft([[x - 0.085 * s, 1.452, 0.006, 0.03, 0.04, 2, u, 0.05], [x - 0.052 * s, 1.462, 0.004, 0.056, 0.06, 2, u, 0.2], [x - 0.02 * s, 1.45, 0.002, 0.07, 0.069, 2, u, 0.45], [x + 0.002 * s, 1.415, 0, 0.074, 0.074, 2, u, 0.7], [x + 0.004 * s, 1.36, 0, 0.069, 0.071, 2, u, 0.92], [x, 1.27, 0, 0.056, 0.06, u], [x, 1.19, 0, 0.05, 0.053, u], [x, 1.15, 0, 0.048, 0.051, u, f, 0.35], [x, 1.11, 0, 0.048, 0.05, u, f, 0.7], [x, 1.05, 0, 0.047, 0.047, f], [x, 0.97, 0, 0.041, 0.041, f], [x, 0.905, 0, 0.036, 0.035, f]], CAMO, W, { seg: 16, vs: 2.6, us: 0.5 });
-    M.loft([[x, 1.33, 0, 0.0725, 0.0755, u], [x, 1.29, 0, 0.0665, 0.069, u]], GEAR, band, { seg: 16 });
+    M.loft([[x - 0.085 * s, 1.452, 0.006, 0.03, 0.04, 2, u, 0.05], [x - 0.052 * s, 1.462, 0.004, 0.05, 0.056, 2, u, 0.2], [x - 0.02 * s, 1.447, 0.002, 0.061, 0.063, 2, u, 0.45], [x + 0.002 * s, 1.412, 0, 0.064, 0.067, 2, u, 0.7], [x + 0.004 * s, 1.36, 0, 0.062, 0.066, 2, u, 0.92], [x, 1.27, 0, 0.056, 0.06, u], [x, 1.19, 0, 0.05, 0.053, u], [x, 1.15, 0, 0.048, 0.051, u, f, 0.35], [x, 1.11, 0, 0.048, 0.05, u, f, 0.7], [x, 1.05, 0, 0.047, 0.047, f], [x, 0.97, 0, 0.041, 0.041, f], [x, 0.905, 0, 0.036, 0.035, f]], CAMO, W, { seg: 16, vs: 2.6, us: 0.5 });
+    M.loft([[x, 1.33, 0, 0.066, 0.0705, u], [x, 1.29, 0, 0.0635, 0.067, u]], GEAR, band, { seg: 16 });
     M.rbox(x, 1.125, 0.03, 0.09, 0.12, 0.06, GEAR, D, f);
     // qo'lqopli kaft
     M.loft([[x, 0.925, 0, 0.041, 0.038, f, h, 0.5], [x, 0.895, 0, 0.034, 0.028, h], [x, 0.86, -0.002, 0.03, 0.04, h], [x, 0.82, -0.004, 0.027, 0.044, h], [x, 0.795, -0.006, 0.02, 0.04, h]], RUB, GL, { seg: 12, vs: 4 });
@@ -91,8 +91,11 @@ function buildHuman(t, d) {
       const nose = gs(x, y, 0, -0.16, 0.17, 0.15) * 0.021 + gs(x, y, 0, 0.06, 0.1, 0.2) * 0.011, wing = gs(ax, y, 0.17, -0.23, 0.09, 0.07) * 0.008, brow = gs(ax, y, 0.32, 0.27, 0.3, 0.08) * 0.007, eye = gs(ax, y, 0.38, 0.1, 0.17, 0.09) * -0.011, lipU = gs(x, y, 0, -0.43, 0.27, 0.045) * 0.0065, lipL = gs(x, y, 0, -0.53, 0.23, 0.05) * 0.0065, lipM = gs(x, y, 0, -0.478, 0.28, 0.02) * -0.004, chin = gs(x, y, 0, -0.82, 0.3, 0.16) * 0.014, cheek = gs(ax, y, 0.55, -0.1, 0.2, 0.18) * 0.006, hollow = gs(ax, y, 0.55, -0.45, 0.16, 0.18) * -0.004; Z -= (nose + wing + brow + eye + lipU + lipL + lipM + chin + cheek + hollow) * Math.min(1, fr * 1.6);
     } P.setXYZ(i, X, Y, Z); feat.push([ax, y, fr]);
   } hd.computeVertexNormals(); const LIP = C('#9d5a4c'), HAIR = C('#2a1e17'), tmp = C('#fff'); let vi = 0;
-  M.geo(hd, new THREE.Matrix4().makeTranslation(0, 1.665, 0), SKIN, () => { const [ax, y, fr] = feat[vi++]; tmp.copy(S); if (fr > 0.3) { tmp.lerp(LIP, Math.min(1, gs(ax, y, 0, -0.48, 0.25, 0.075) * 1.1)); if (gs(ax, y, 0.36, 0.265, 0.2, 0.05) > 0.45) tmp.lerp(HAIR, 0.85); tmp.multiplyScalar(1 - 0.32 * gs(ax, y, 0.37, 0.1, 0.17, 0.1)); } const beard = (y < -0.3 ? Math.min(1, (-0.3 - y) * 2.4) : 0) * (gs(ax, y, 0, -0.48, 0.3, 0.09) > 0.35 ? 0 : 1) * (y > -0.95 ? 1 : 0.4); tmp.lerp(HAIR, beard * 0.55); if (y > 0.5 || (fr < 0.15 && y > -0.35 && ax < 0.97)) tmp.lerp(HAIR, 0.8); return tmp.clone(); }, B.head, 2, 2);
+  M.geo(hd, new THREE.Matrix4().makeTranslation(0, 1.665, 0), SKIN, () => { const [ax, y, fr] = feat[vi++]; tmp.copy(S); if (fr > 0.3) { tmp.lerp(LIP, Math.min(1, gs(ax, y, 0, -0.48, 0.25, 0.075) * 1.1)); if (gs(ax, y, 0.36, 0.265, 0.2, 0.05) > 0.45) tmp.lerp(HAIR, 0.85); tmp.multiplyScalar(1 - 0.32 * gs(ax, y, 0.37, 0.1, 0.17, 0.1)); } const beard = (y < -0.3 ? Math.min(1, (-0.3 - y) * 2.4) : 0) * (gs(ax, y, 0, -0.48, 0.3, 0.09) > 0.35 ? 0 : 1) * (y > -0.95 ? 1 : 0.4); tmp.lerp(HAIR, beard * 0.55); if (y > 0.5 || (fr < 0.15 && y > -0.35 && ax < 0.97)) tmp.lerp(HAIR, 0.8); if (t.mask && y < -0.06 - 0.1 * ax && y > -1.1) tmp.copy(D).multiplyScalar(1.5); return tmp.clone(); }, B.head, 2, 2);
   for (const s of [1, -1]) { const e = new THREE.SphereGeometry(0.0125, 14, 10), ex = 0.0285 * s; M.geo(e, new THREE.Matrix4().makeTranslation(ex, 1.677, -0.0745), SKIN, C('#f2eee8'), B.head); M.geo(new THREE.SphereGeometry(0.0062, 10, 8), new THREE.Matrix4().makeTranslation(ex, 1.677, -0.0828), RUB, C('#2a1a10'), B.head); M.rbox(0.077 * s, 1.655, 0.008, 0.016, 0.055, 0.034, SKIN, S, B.head); }
+  // himoya ko'zoynagi
+  M.geo(new THREE.SphereGeometry(1, 22, 5, Math.PI * 1.5 - 1.12, 2.24, Math.PI / 2 - 0.2, 0.4), new THREE.Matrix4().makeTranslation(0, 1.68, 0).multiply(new THREE.Matrix4().makeScale(0.083, 0.115, 0.101)), RUB, C('#10181d'), B.head);
+  M.geo(new THREE.SphereGeometry(1, 22, 2, Math.PI * 1.5 - 1.5, 3, Math.PI / 2 - 0.235, 0.06), new THREE.Matrix4().makeTranslation(0, 1.68, 0).multiply(new THREE.Matrix4().makeScale(0.0855, 0.117, 0.1035)), RUB, C('#050607'), B.head);
   // dubulg'a
   const hm = new THREE.SphereGeometry(1, d < 1 ? 22 : 34, d < 1 ? 10 : 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hp = hm.attributes.position; for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); let Y = y * 0.118; if (y < 0.12) Y += (z < -0.55 ? 0.03 : z > 0.4 ? -0.035 : Math.abs(x) > 0.6 ? 0.012 : 0) * (1 - Math.max(0, y) / 0.12 * 0.6); hp.setXYZ(i, x * 0.101, Y, z * 0.124); } hm.computeVertexNormals(); M.geo(hm, new THREE.Matrix4().makeTranslation(0, 1.69, 0.006), GEAR, H, B.head, 2, 1);
   M.rbox(0, 1.752, -0.108, 0.045, 0.05, 0.03, RUB, D, B.head, -0.35); for (const s of [1, -1]) { M.rbox(0.1 * s, 1.7, 0.01, 0.014, 0.022, 0.12, RUB, D, B.head); M.rbox(0.094 * s, 1.65, 0.01, 0.034, 0.075, 0.062, RUB, C('#23262a'), B.head); M.loft([[0.077 * s, 1.64, -0.03, 0.004, 0.009, B.head], [0.055 * s, 1.58, -0.055, 0.004, 0.009, B.head], [0.015 * s, 1.55, -0.066, 0.004, 0.008, B.head]], GEAR, D, { seg: 6 }); }

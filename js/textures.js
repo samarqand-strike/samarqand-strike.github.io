@@ -80,15 +80,15 @@ export function noiseTexture() {
 
 export function buildTextures(size, rich, aniso) {
   const S = size, T = {};
-  const big = tileNoise(S, 3, 3, 6, 11), mid = tileNoise(S, 8, 8, 5, 23), fine = tileNoise(S, 48, 48, 3, 31, 0.7), crack = tileNoise(S, 5, 5, 4, 47);
+  const big = tileNoise(S, 3, 3, 6, 11), mid = tileNoise(S, 8, 8, 5, 23), fine = tileNoise(S, 48, 48, 3, 31, 0.7), crack = tileNoise(S, 5, 5, 4, 47), grit = tileNoise(S, S >> 3, S >> 3, 2, 53, 0.8);
   const mk = (st, fn) => pbr(S, st, aniso, rich, fn);
 
   T.plaster = mk(3.2, (x, y, i, o) => {
-    const b = big[i], m = mid[i], f = fine[i], c = 1 - sstep(0, 0.012, Math.abs(crack[i] - 0.5)) * 1, chip = sstep(0.63, 0.67, m);
-    const v = 0.80 + b * 0.22 + (f - 0.5) * 0.1 - c * 0.22 * sstep(0.45, 0.6, b);
+    const b = big[i], m = mid[i], f = fine[i], c = (1 - sstep(0, 0.006, Math.abs(crack[i] - 0.5))) * sstep(0.52, 0.66, b), chip = sstep(0.655, 0.675, m);
+    const v = 0.80 + b * 0.22 + (f - 0.5) * 0.08 + (grit[i] - 0.5) * 0.12 - c * 0.28;
     o.r = 232 * v; o.g = 221 * v; o.b = 200 * v;
     if (chip > 0) { o.r += (176 * v - o.r) * chip * 0.7; o.g += (150 * v - o.g) * chip * 0.7; o.b += (122 * v - o.b) * chip * 0.7; }
-    o.h = 0.5 + m * 0.18 + f * 0.12 - chip * 0.16 - c * 0.1; o.k = 0.86 + f * 0.1;
+    o.h = 0.5 + m * 0.1 + f * 0.16 - chip * 0.2 - c * 0.12; o.k = 0.86 + f * 0.1;
   });
   T.clay = mk(4, (x, y, i, o) => {
     const v = 0.7 + big[i] * 0.35 + (fine[i] - 0.5) * 0.28, st = sstep(0.72, 0.78, fine[(i * 3 + y * 7) % fine.length]);
@@ -104,20 +104,20 @@ export function buildTextures(size, rich, aniso) {
   });
   T.paving = mk(3, (x, y, i, o) => {
     const rows = 5, v = y / S * rows, r = v | 0, cols = 3 + (r % 2), u = x / S * cols + bt[r + 90], c = (u | 0) % cols, fu = u - (u | 0), fv = v - r;
-    const e = Math.min(sstep(0.008, 0.03, Math.min(fu, 1 - fu)), sstep(0.012, 0.045, Math.min(fv, 1 - fv))), t = bt[r * 7 + c + 20], k = 0.74 + t * 0.2 + (mid[i] - 0.5) * 0.35 + (fine[i] - 0.5) * 0.16;
+    const e = Math.min(sstep(0.008, 0.03, Math.min(fu, 1 - fu)), sstep(0.012, 0.045, Math.min(fv, 1 - fv))), t = bt[r * 7 + c + 20], k = 0.74 + t * 0.2 + (mid[i] - 0.5) * 0.28 + (fine[i] - 0.5) * 0.12 + (grit[i] - 0.5) * 0.2;
     o.r = 96 + (200 * k - 96) * e; o.g = 86 + (186 * k - 86) * e; o.b = 72 + (162 * k - 72) * e;
     o.h = e * 0.6 + mid[i] * 0.14 + fine[i] * 0.08; o.k = 0.72 + mid[i] * 0.2;
   });
   T.ground = mk(4.5, (x, y, i, o) => {
-    const p = sstep(0.62, 0.72, fine[i]), v = 0.68 + big[i] * 0.4 + (mid[i] - 0.5) * 0.25;
+    const p = sstep(0.62, 0.72, fine[i]), v = 0.68 + big[i] * 0.4 + (mid[i] - 0.5) * 0.25 + (grit[i] - 0.5) * 0.3;
     o.r = 182 * v + p * 26; o.g = 156 * v + p * 24; o.b = 120 * v + p * 24; o.h = mid[i] * 0.35 + p * 0.28 + fine[i] * 0.2; o.k = 0.95;
   });
   T.asphalt = mk(2.6, (x, y, i, o) => {
-    const c = 1 - sstep(0, 0.008, Math.abs(crack[i] - 0.48)), v = 0.8 + (fine[i] - 0.5) * 0.7 + (big[i] - 0.5) * 0.5 - c * 0.4;
-    o.r = 104 * v; o.g = 101 * v; o.b = 97 * v; o.h = fine[i] * 0.5 - c * 0.5; o.k = 0.88;
+    const c = (1 - sstep(0, 0.004, Math.abs(crack[i] - 0.48))) * sstep(0.45, 0.6, big[i]), st = sstep(0.62, 0.74, grit[i]), v = 0.84 + (grit[i] - 0.5) * 0.32 + (fine[i] - 0.5) * 0.14 + (big[i] - 0.5) * 0.55 + st * 0.12 - c * 0.45;
+    o.r = 104 * v; o.g = 101 * v; o.b = 97 * v; o.h = grit[i] * 0.24 + st * 0.05 - c * 0.4; o.k = 0.9 - st * 0.15;
   });
   T.concrete = mk(2, (x, y, i, o) => {
-    const v = 0.72 + big[i] * 0.34 + (fine[i] - 0.5) * 0.16, h = sstep(0.74, 0.77, fine[i]);
+    const v = 0.72 + big[i] * 0.34 + (fine[i] - 0.5) * 0.1 + (grit[i] - 0.5) * 0.16, h = sstep(0.74, 0.77, fine[i]);
     o.r = 188 * v - h * 40; o.g = 184 * v - h * 40; o.b = 175 * v - h * 38; o.h = 0.5 + mid[i] * 0.1 - h * 0.3; o.k = 0.85;
   });
   T.roof = mk(5, (x, y, i, o) => {
@@ -161,6 +161,20 @@ function mosaic(S, aniso, rich, fine, mid) {
     const e = Math.min(x % q, y % q) < Math.max(1, S / 512) ? 0 : 1, v = (0.82 + (fine[i] - 0.5) * 0.35 + (mid[i] - 0.5) * 0.2) * (0.72 + e * 0.28), j = i * 4;
     o.r = d[j] * v; o.g = d[j + 1] * v; o.b = d[j + 2] * v; o.h = e * 0.4 + fine[i] * 0.1; o.k = 0.24 + (1 - e) * 0.5 + mid[i] * 0.12;
   });
+}
+
+// Qurol yuzasi: mayda dona, ingichka tirnalishlar va silliqlangan joylar; hamda sayqallangan yog'och
+export function gunTexture(S, rich) {
+  const f = tileNoise(S, S >> 2, S >> 2, 2, 61, 0.7), m = tileNoise(S, 5, 5, 4, 62), sc = new Float32Array(S * S), R = rng(63), gr = tileNoise(S, 3, 36, 4, 64, 0.62);
+  for (let i = 0; i < 90; i++) { let x = R() * S, y = R() * S; const a = R() * 6.283, l = S * (0.03 + R() * 0.16), k = 0.25 + R() * 0.75; for (let j = 0; j < l; j++) { x += Math.cos(a); y += Math.sin(a); sc[((y | 0) & (S - 1)) * S + ((x | 0) & (S - 1))] = k; } }
+  const T = pbr(S, 0.9, 8, rich, (x, y, i, o) => { const v = 0.86 + (f[i] - 0.5) * 0.12 + (m[i] - 0.5) * 0.22 + sc[i] * 0.22; o.r = o.g = o.b = 236 * v; o.h = f[i] * 0.55 - sc[i] * 0.25; o.k = 0.62 + (m[i] - 0.5) * 0.5 + f[i] * 0.12 - sc[i] * 0.2; });
+  T.wood = pbr(S, 1, 8, false, (x, y, i, o) => { const g = gr[i], q = Math.abs(((g * 9) % 1) - 0.5) * 2, v = 0.62 + g * 0.42 + q * 0.16 + (f[i] - 0.5) * 0.08; o.r = 186 * v; o.g = 172 * v; o.b = 138 * v; }).map; return T;
+}
+
+export function grassTexture() {
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), R = rng(19);
+  for (let i = 0; i < 46; i++) { const x = 14 + R() * 100, h = 40 + R() * 78, b = (x - 64) * 0.35 + (R() - 0.5) * 34, w = 2 + R() * 2.6, v = 0.62 + R() * 0.5, d = R() < 0.35, q = g.createLinearGradient(0, S, 0, S - h); q.addColorStop(0, `rgb(${70 * v | 0},${72 * v | 0},${34 * v | 0})`); q.addColorStop(1, d ? `rgb(${196 * v | 0},${172 * v | 0},${98 * v | 0})` : `rgb(${132 * v | 0},${156 * v | 0},${66 * v | 0})`); g.fillStyle = q; g.beginPath(); g.moveTo(x - w, S); g.quadraticCurveTo(x - w * 0.4 + b * 0.25, S - h * 0.6, x + b, S - h); g.quadraticCurveTo(x + w * 0.9 + b * 0.25, S - h * 0.55, x + w, S); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 export function leafTexture() {

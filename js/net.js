@@ -1,5 +1,5 @@
 // Internet orqali o'yin: WebRTC (PeerJS). Bir o'yinchi "host", qolganlar unga istalgan tarmoqdan ulanadi.
-const PRE = 'samarqand-strike-v1-';
+const PRE = 'samarqand-strike-v2-';
 export const CODE = /^[A-Z0-9]{5}$/;
 export const newCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(5)); return Array.from(r, v => a[v % a.length]).join(''); };
 const ERR = { 'peer-unavailable': 'Bunday xona topilmadi', 'unavailable-id': 'busy', network: 'Internet aloqasi yoʻq', 'server-error': 'Ulanish serveri javob bermayapti', 'socket-error': 'Ulanish serveri javob bermayapti', 'browser-incompatible': 'Brauzeringiz onlayn rejimni qoʻllamaydi' };
