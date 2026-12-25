@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Samarqand Strike</title>
+<meta name="description" content="Samarqand Strike: Samarqand koʻchalarida 3D onlayn otishma. Kompyuter va telefonda brauzerda oʻynaladi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10201f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div id="tags"></div>
+  <div id="scope" hidden></div>
+  <div id="dmg"></div><div id="dirs"></div>
+  <canvas id="radar" width="200" height="200"></canvas>
+  <div id="score"><b id="scA" class="t0">0</b><div><span id="tm">0:00</span><small id="goal"></small></div><b id="scB" class="t1">0</b></div>
+  <div id="feed"></div><div id="chat"></div><div id="fps"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div>
+  <div id="hit"></div><div id="msg"></div><div id="kill"></div>
+  <div id="life"><div><span>Jon</span><b id="hp">100</b><span>Zirh</span><b id="ar">100</b></div><div id="hpW"><div id="hpB"></div></div></div>
+  <div id="arms">
+    <div id="slots"><button id="s1" aria-label="Asosiy qurol"><img alt=""></button><button id="s2" aria-label="Toʻpponcha"><img alt=""></button><button id="s3" aria-label="Pichoq"><img alt=""></button><button id="s4" aria-label="Granata"><img alt=""></button></div>
+    <div id="ammo"><span id="gun"></span><b id="mag"></b><span id="res"></span></div><img id="gunI" alt="">
+  </div>
+  <div id="board" hidden></div>
+  <div id="say" hidden><input id="sayI" maxlength="90" placeholder="Xabar yozing, Enter bosing" autocomplete="off"></div>
+</div>
+
+<div id="touch" hidden>
+  <div id="pad"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="bFire" aria-label="Oʻq otish"><svg viewBox="0 0 24 24"><path d="M9 21V10c0-4 1.5-6 3-7 1.5 1 3 3 3 7v11zM9 17h6"/></svg></button>
+  <button id="bFire2" aria-label="Chap oʻq otish"><svg viewBox="0 0 24 24"><path d="M9 21V10c0-4 1.5-6 3-7 1.5 1 3 3 3 7v11zM9 17h6"/></svg></button>
+  <button id="bAim" aria-label="Optika"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+  <button id="bJump" aria-label="Sakrash"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 21h14"/></svg></button>
+  <button id="bDuck" aria-label="Oʻtirish"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 21h14"/></svg></button>
+  <button id="bRel" aria-label="Oʻqlash"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button>
+  <button id="bSwap" aria-label="Qurol almashtirish"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button>
+  <button id="bNade" aria-label="Granata"><svg viewBox="0 0 24 24"><circle cx="11" cy="15" r="6.500"/><path d="M9 8V5h5v4M14 5l5 3"/></svg><b id="nN">1</b></button>
+  <button id="bBuy" aria-label="Qurol tanlash"><svg viewBox="0 0 24 24"><path d="M3 9h15v4H9l-2 6H4l1-6H3zM18 10h3"/></svg></button>
+  <button id="bTab" aria-label="Natijalar"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+  <button id="bMenu" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+
+<section id="home" hidden>
+  <div class="col">
+    <h1>Samarqand Strike</h1>
+    <label class="nm"><span>Ismingiz</span><input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <button class="go" id="bOnline">Onlayn oʻynash</button>
+    <div class="two"><button id="bSolo">Botlar bilan</button><button id="bRoom">Doʻstlar bilan</button></div>
+    <details><summary>Oʻyin sozlamasi</summary>
+      <h3>Rejim</h3><div class="seg" id="oMode"></div>
+      <h3>Oʻyinchilar</h3><div class="seg" id="oSize"></div>
+      <h3>Botlar kuchi</h3><div class="seg" id="oDiff"></div>
+      <h3>Jamoa gʻalabasi uchun</h3><div class="seg" id="oLim"></div>
+      <h3>Vaqt</h3><div class="seg" id="oSky"></div>
+    </details>
+    <div class="three"><button id="bGuns">Qurollar</button><button id="bSets">Sozlamalar</button><button id="bHelp">Tugmalar</button></div>
+  </div>
+</section>
+
+<section id="online" class="sheet" hidden><div class="card">
+  <h2>Doʻstlar bilan</h2>
+  <p>Har kim oʻz internetidan ulanadi, bitta Wi-Fi shart emas.</p>
+  <button class="go" id="bCreate">Xona yaratish</button>
+  <h3>Yoki kod bilan kirish</h3>
+  <div class="join"><input id="codeI" maxlength="5" placeholder="5 belgi" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Xona kodi"><button id="bJoin">Kirish</button></div>
+  <button data-back="home">Orqaga</button>
+</div></section>
+
+<section id="buy" class="sheet" hidden><div class="card wide"><div class="hd"><h2>Qurol tanlash</h2><button data-back="resume">Yopish</button></div><div id="buyL"></div></div></section>
+<section id="sets" class="sheet" hidden><div class="card"><div class="hd"><h2>Sozlamalar</h2><button data-back="pause">Yopish</button></div><div id="setL"></div></div></section>
+
+<section id="help" class="sheet" hidden><div class="card wide"><div class="hd"><h2>Tugmalar</h2><button data-back="pause">Yopish</button></div>
+  <div class="keys">
+    <div><h3>Kompyuter</h3><dl><dt>W A S D</dt><dd>yurish</dd><dt>Sichqoncha</dt><dd>qarash, chap tugma oʻq otadi</dd><dt>Oʻng tugma</dt><dd>AWP optikasi</dd><dt>Shift</dt><dd>ovozsiz yurish</dd><dt>Ctrl yoki C</dt><dd>oʻtirish</dd><dt>Probel</dt><dd>sakrash (gʻildirak pastga ham)</dd><dt>R</dt><dd>oʻqlash</dd><dt>1 2 3 4</dt><dd>avtomat, toʻpponcha, pichoq, granata</dd><dt>Q</dt><dd>oldingi qurol</dd><dt>B</dt><dd>qurol tanlash</dd><dt>F</dt><dd>qurolni koʻrish</dd><dt>Y</dt><dd>yozishish</dd><dt>Tab</dt><dd>natijalar</dd></dl></div>
+    <div><h3>Telefon</h3><dl><dt>Chap tomon</dt><dd>yurish dastagi</dd><dt>Oʻng tomon</dt><dd>surib qarash</dd><dt>Oʻq tugmasi</dt><dd>bosib turib ham qarash mumkin</dd></dl>
+    <h3>Aniq otish</h3><p>Yurib otsangiz oʻq tarqaladi. Teskari tugma bilan toʻxtab, keyin oting. Avtomat tepaga tortadi, sichqonchani sekin pastga torting.</p></div>
+  </div></div></section>
+
+<section id="pause" class="sheet" hidden><div class="card">
+  <h2>Pauza</h2>
+  <div id="code" hidden><span>Xona</span><b id="codeV"></b><button id="share">Havolani ulashish</button></div>
+  <button class="go" id="pGo">Davom etish</button><button id="pBuy">Qurol tanlash</button><button id="pSets">Sozlamalar</button><button id="pOut">Oʻyindan chiqish</button>
+</div></section>
+
+<section id="end" class="sheet" hidden><div class="card wide"><h2 id="endT"></h2><p id="endS"></p><div id="endB"></div><p>Yangi oʻyin bir necha soniyada boshlanadi.</p><div class="two"><button id="eStay">Kutish</button><button id="eOut">Menyuga chiqish</button></div></div></section>
+
+<div id="busy" hidden><p id="busyT"></p></div>
+<div id="toast" role="status"></div>
+<div id="load"><b>Samarqand Strike</b><span id="loadS">Yuklanmoqda</span></div>
+<noscript>Oʻyin uchun JavaScript kerak.</noscript>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
